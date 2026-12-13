@@ -1,0 +1,6 @@
+{
+  "name": "TubeQueue",
+  "description": "YouTube video search, queue player, saved library with JSON backup, and floating Picture-in-Picture mode.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

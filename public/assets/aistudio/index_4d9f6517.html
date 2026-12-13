@@ -1,0 +1,2094 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Pro</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 16px;
+            line-height: 1.45;
+            background-color: transparent;
+            color: #ffffff;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            height: 100dvh;
+            overflow: hidden;
+        }
+        .outer-bg {
+            position: fixed;
+            inset: 0;
+            background-color: #0f0f0f;
+            z-index: 0;
+            pointer-events: none;
+        }
+        body.grayscale-mode .outer-bg {
+            filter: grayscale(100%);
+        }
+        body.light-mode .outer-bg {
+            background-color: #eef2f6;
+        }
+        body.light-mode .app-container,
+        body.light-mode .fixed-top,
+        body.light-mode .queue-bottom-controls {
+            background-color: #ffffff;
+            color: #0f172a;
+            border-color: #e2e8f0;
+        }
+        body.light-mode input[type="text"],
+        body.light-mode .filter-input {
+            background-color: #f8fafc;
+            color: #0f172a;
+            border-color: #cbd5e1;
+        }
+        body.light-mode .panel-card,
+        body.light-mode .sub-panel,
+        body.light-mode .video-card,
+        body.light-mode .queue-item {
+            background-color: #f8fafc;
+            color: #0f172a;
+            border-color: #e2e8f0;
+        }
+        body.light-mode .queue-item.active {
+            background-color: #fef2f2;
+            border-left-color: #dc2626;
+        }
+        body.light-mode .queue-item:hover,
+        body.light-mode .media-song-row:hover {
+            background-color: #f1f5f9;
+        }
+        body.light-mode .media-song-row {
+            border-bottom-color: #e2e8f0;
+        }
+        body.light-mode .media-song-title,
+        body.light-mode .auto-list-header {
+            color: #0f172a;
+        }
+        body.light-mode .auto-list-badge {
+            color: #2563eb;
+        }
+        body.light-mode .pill-btn,
+        body.light-mode .media-song-add-btn {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            border-color: #cbd5e1;
+        }
+        body.light-mode .pill-btn:hover,
+        body.light-mode .media-song-add-btn:hover {
+            background-color: #e2e8f0;
+        }
+        body.light-mode .pill-btn.accent {
+            background-color: #dc2626;
+            border-color: #dc2626;
+            color: #ffffff;
+        }
+        body.light-mode .pill-btn.selected {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 1px #2563eb;
+        }
+        body.light-mode .suggestions-box {
+            background-color: #ffffff;
+            border-color: #cbd5e1;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+        }
+        body.light-mode .suggestion-item {
+            color: #0f172a;
+            border-bottom-color: #f1f5f9;
+        }
+        body.light-mode .suggestion-item:hover {
+            background-color: #f8fafc;
+        }
+        body.light-mode .tab-btn {
+            color: #475569;
+        }
+        body.light-mode .tab-btn:hover {
+            color: #0f172a;
+        }
+        body.light-mode .tab-btn.active {
+            color: #2563eb;
+            border-bottom-color: #2563eb;
+        }
+        .app-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 650px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            background-color: #0f0f0f;
+        }
+        .fixed-top {
+            flex-shrink: 0;
+            padding: 0;
+            background-color: #0f0f0f;
+            border-bottom: 1px solid #222222;
+            z-index: 20;
+        }
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 0;
+            border: none;
+            background-color: #000;
+            margin: 0 0 10px 0;
+        }
+        .video-wrapper #player {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .search-wrapper {
+            position: relative;
+            margin: 0 12px 6px 12px;
+        }
+        .search-box {
+            display: flex;
+            gap: 8px;
+        }
+        input[type="text"] {
+            flex: 1;
+            padding: 10px 16px;
+            border-radius: 22px;
+            border: 1px solid #303030;
+            background-color: #121212;
+            color: white;
+            font-size: 16px;
+            outline: none;
+        }
+        input[type="text"]:focus {
+            border-color: #3ea6ff;
+        }
+        button {
+            padding: 10px 18px;
+            border-radius: 22px;
+            border: none;
+            background-color: #ff0000;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #cc0000;
+        }
+        .suggestions-box {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            background-color: #212121;
+            border: 1px solid #383838;
+            border-radius: 12px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            display: none;
+            max-height: 240px;
+            overflow-y: auto;
+        }
+        .suggestion-item {
+            padding: 12px 16px;
+            font-size: 15px;
+            color: #f1f1f1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid #2c2c2c;
+        }
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+        .suggestion-item:hover {
+            background-color: #333333;
+        }
+        .suggestion-icon {
+            color: #888;
+            font-size: 13px;
+        }
+        .page-tabs {
+            display: flex;
+            margin-top: 6px;
+            padding: 0 12px;
+        }
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            color: #888888;
+            border-radius: 0;
+            padding: 10px 4px;
+            font-size: 14.5px;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+        .tab-btn:hover {
+            background: transparent;
+            color: #ffffff;
+        }
+        .tab-btn.active {
+            color: #3ea6ff;
+            border-bottom: 2px solid #3ea6ff;
+        }
+        .swipe-container {
+            flex: 1;
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+        }
+        .swipe-container::-webkit-scrollbar {
+            display: none;
+        }
+        .swipe-container {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .page {
+            flex: 0 0 100%;
+            width: 100%;
+            height: 100%;
+            scroll-snap-align: start;
+            overflow-y: auto;
+            padding: 12px 14px 28px 14px;
+        }
+        #page1 {
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 12px;
+        }
+        .queue-scroll-area {
+            flex: 1;
+            overflow-y: auto;
+            padding-bottom: 10px;
+        }
+        .queue-bottom-controls {
+            flex-shrink: 0;
+            display: flex;
+            gap: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #242424;
+            background-color: #0f0f0f;
+        }
+        .queue-ctrl-btn {
+            flex: 1;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 15.5px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .queue-ctrl-btn.play-btn {
+            background-color: #ff0000;
+            color: #ffffff;
+        }
+        .queue-ctrl-btn.play-btn:hover {
+            background-color: #d60000;
+        }
+        .queue-ctrl-btn.play-btn.paused {
+            background-color: #2563eb;
+        }
+        .queue-ctrl-btn.play-btn.paused:hover {
+            background-color: #1d4ed8;
+        }
+        .queue-ctrl-btn.next-btn {
+            background-color: #222222;
+            color: #f3f4f6;
+            border: 1px solid #383838;
+        }
+        .queue-ctrl-btn.next-btn:hover {
+            background-color: #2f2f2f;
+            border-color: #525252;
+        }
+        .results {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 10px;
+        }
+        .status-msg {
+            grid-column: 1 / -1;
+            text-align: center;
+            color: #888;
+            font-size: 13.5px;
+            margin-top: 18px;
+        }
+        .video-card {
+            background-color: #181818;
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+        }
+        .video-card img {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+            display: block;
+        }
+        .video-title {
+            padding: 10px;
+            font-size: 14px;
+            line-height: 1.38;
+        }
+        .add-btn {
+            margin: 0 10px 10px 10px;
+            padding: 8px 10px;
+            font-size: 13.5px;
+            border-radius: 8px;
+            background-color: #272727;
+            color: #3ea6ff;
+        }
+        .add-btn:hover {
+            background-color: #3ea6ff;
+            color: #000;
+        }
+        .queue-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 15.5px;
+            font-weight: bold;
+            color: #3ea6ff;
+        }
+        .clear-btn {
+            background-color: #303030;
+            font-size: 13px;
+            padding: 6px 12px;
+        }
+        .clear-btn:hover {
+            background-color: #444444;
+        }
+        .queue-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .queue-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background-color: #1a1a1a;
+            padding: 8px 10px;
+            border-radius: 10px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background-color 0.15s;
+        }
+        .queue-item:hover {
+            background-color: #252525;
+        }
+        .queue-item.active {
+            border-left: 4px solid #ff0000;
+            background-color: #2a1a1a;
+            font-weight: bold;
+        }
+        .queue-thumb {
+            width: 84px;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+            border-radius: 6px;
+            flex-shrink: 0;
+            background-color: #000;
+        }
+        .queue-item-title {
+            flex: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            line-height: 1.38;
+        }
+        .remove-btn {
+            background-color: transparent;
+            color: #aaa;
+            padding: 4px 6px;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+        .remove-btn:hover {
+            color: #ff4d4d;
+            background-color: transparent;
+        }
+        .filter-box {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        .filter-input {
+            flex: 1;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid #333333;
+            background-color: #121212;
+            color: white;
+            font-size: 15px;
+            outline: none;
+        }
+        .filter-input:focus {
+            border-color: #3ea6ff;
+        }
+        .local-search-btn {
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            background-color: #2563eb;
+            color: #ffffff;
+            white-space: nowrap;
+        }
+        .local-search-btn:hover {
+            background-color: #1d4ed8;
+        }
+
+        
+        .video-title,
+        .queue-item-title {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* หน้า 3 */
+        .panel-card {
+            background-color: #141414;
+            border: 1px solid #262626;
+            border-radius: 14px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .auto-list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            color: #9ca3af;
+            padding: 4px;
+        }
+        .auto-list-badge {
+            color: #3ea6ff;
+            font-weight: 600;
+        }
+        .action-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+        .pill-btn {
+            background-color: #1e1e1e;
+            color: #f3f3f3;
+            border: 1px solid #333333;
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 14px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            transition: background-color 0.15s, border-color 0.15s;
+        }
+        .pill-btn:hover {
+            background-color: #292929;
+            border-color: #4a4a4a;
+        }
+        .pill-btn.accent {
+            background-color: #ff0000;
+            border-color: #ff0000;
+            color: #ffffff;
+        }
+        .pill-btn.accent:hover {
+            background-color: #d60000;
+        }
+        .pill-btn.selected {
+            border-color: #3ea6ff;
+            box-shadow: 0 0 0 1px #3ea6ff;
+        }
+        .sub-panel {
+            background-color: #111111;
+            border: 1px solid #242424;
+            border-radius: 10px;
+            padding: 8px;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .sub-panel.open {
+            display: flex;
+        }
+        .inline-row {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .saved-song-list {
+            display: flex;
+            flex-direction: column;
+        }
+        .media-song-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 8px;
+            border-bottom: 1px solid #202020;
+            cursor: pointer;
+            transition: background-color 0.15s;
+        }
+        .media-song-row:last-child {
+            border-bottom: none;
+        }
+        .media-song-row:hover {
+            background-color: #1c1c1c;
+            border-radius: 8px;
+        }
+        .media-song-row.matched {
+            background-color: #182230;
+            border-radius: 8px;
+        }
+        .media-song-thumb {
+            width: 112px;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+            border-radius: 6px;
+            flex-shrink: 0;
+            background-color: #000;
+        }
+        .media-song-title {
+            flex: 1;
+            min-width: 0;
+            font-size: 16px;
+            font-weight: 500;
+            color: #f3f4f6;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .media-song-add-btn {
+            background-color: #202020;
+            color: #f3f4f6;
+            border: 1px solid #343434;
+            border-radius: 9px;
+            padding: 9px 14px;
+            font-size: 13.5px;
+            font-weight: 600;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+        .media-song-add-btn:hover {
+            background-color: #2d2d2d;
+            border-color: #4b5563;
+        }
+        .song-delete-btn {
+            display: none;
+            background-color: #3b1515;
+            color: #ff6b6b;
+            border: 1px solid #6b2424;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            flex-shrink: 0;
+            white-space: nowrap;
+            animation: popIn 0.15s ease-out;
+        }
+        .song-delete-btn:hover {
+            background-color: #571c1c;
+            color: #ffffff;
+        }
+        .song-delete-btn.visible {
+            display: inline-flex;
+        }
+        @keyframes popIn {
+            from {
+                transform: scale(0.85);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #333;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 22px;
+            font-size: 14px;
+            display: none;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+<div class="outer-bg" aria-hidden="true"></div>
+
+<div class="app-container">
+    <div class="fixed-top">
+        <div class="video-wrapper">
+            <div id="player"></div>
+        </div>
+
+        <div class="search-wrapper" id="searchWrapper">
+            <div class="search-box">
+                <input type="text" id="searchQuery" placeholder="พิมพ์ชื่อเพลงหรือคำค้นหา..." autocomplete="off">
+                <button type="button" onclick="searchVideos()">ค้นหา</button>
+            </div>
+            <div class="suggestions-box" id="suggestionsBox"></div>
+        </div>
+
+        <div class="page-tabs">
+            <button type="button" class="tab-btn active" id="tab0" onclick="goToPage(0)">ผลการค้นหา</button>
+            <button type="button" class="tab-btn" id="tab1" onclick="goToPage(1)">รายการเพลง (<span id="queueCount">0</span>)</button>
+            <button type="button" class="tab-btn" id="tab2" onclick="goToPage(2)">ไฟล์ & รายการ</button>
+        </div>
+    </div>
+
+    <div class="swipe-container" id="swipeContainer">
+        <!-- หน้า 1: ผลการค้นหา -->
+        <div class="page" id="page0">
+            <div id="results" class="results">
+                <div class="status-msg">พิมพ์ชื่อเพลงด้านบนแล้วกด "ค้นหา"</div>
+            </div>
+        </div>
+
+        <!-- หน้า 2: คิวเพลงที่กำลังเล่น -->
+        <div class="page" id="page1">
+            <div class="queue-scroll-area">
+                <div class="queue-header">
+                    <span>คิวเพลงที่กำลังเล่น</span>
+                    <button type="button" class="clear-btn" onclick="clearQueue()">ล้างลิสต์</button>
+                </div>
+                <div class="filter-box">
+                    <input type="text" class="filter-input" id="queueFilter" placeholder="ค้นหาเพลงในคิว..." oninput="renderQueue()">
+                    <button type="button" class="local-search-btn" onclick="searchQueueSongs()">ค้นหา</button>
+                </div>
+                <div id="queueList" class="queue-list"></div>
+            </div>
+
+            <div class="queue-bottom-controls">
+                <button type="button" class="queue-ctrl-btn play-btn" id="btnPlayPause" onclick="togglePlayPauseQueue()">
+                    ▶ Play
+                </button>
+                <button type="button" class="queue-ctrl-btn next-btn" id="btnNextSong" onclick="nextAndRemoveCurrent()">
+                    ⏭ Next
+                </button>
+            </div>
+        </div>
+
+        <!-- หน้า 3: รายการที่บันทึกอัตโนมัติทั้งหมด + บันทึก/เปิดไฟล์ -->
+        <div class="page" id="page2">
+            <div class="panel-card">
+                <div class="filter-box" style="margin-bottom: 0;">
+                    <input type="text" id="savedPlaylistSearchInput" class="filter-input" placeholder="ค้นหารายการที่บันทึกไว้..." oninput="renderSavedSongs()">
+                    <button type="button" class="local-search-btn" onclick="searchSavedSongs()">ค้นหา</button>
+                </div>
+
+                <div class="action-toolbar">
+                    <button type="button" class="pill-btn accent" onclick="exportAllPlaylists()">
+                        บันทึกไฟล์
+                    </button>
+                    <button type="button" class="pill-btn" onclick="document.getElementById('importFileInput').click()">
+                        เปิดไฟล์
+                    </button>
+                    <button type="button" class="pill-btn" id="btnToggleDeleteBtn" onclick="toggleDeleteButtons(this)">
+                        ปุ่มลบ: ซ่อน
+                    </button>
+                    <button type="button" class="pill-btn" id="btnToggleTheme" onclick="toggleTheme(this)">
+                        ธีมสว่าง
+                    </button>
+                    <button type="button" class="pill-btn" id="btnLangMode" onclick="toggleLangDrawer(this)">
+                        ภาษา (ไทย) ▸
+                    </button>
+                    <button type="button" class="pill-btn" id="btnApiMode" onclick="toggleApiDrawer(this)">
+                        YouTube API Data ▸
+                    </button>
+                    <input type="file" id="importFileInput" accept=".json,application/json" style="display: none;" onchange="importPlaylistsFromFile(event)">
+                </div>
+
+                <!-- แผงเลือกภาษา (ซ่อนไว้เริ่มต้น กดแล้วค่อยเลื่อนเปิด) -->
+                <div class="sub-panel" id="langCollapsePanel">
+                    <div class="inline-row">
+                        <button type="button" class="pill-btn selected" id="btnLangTh" onclick="setLanguage('th')">ไทย</button>
+                        <button type="button" class="pill-btn" id="btnLangEn" onclick="setLanguage('en')">English</button>
+                        <button type="button" class="pill-btn" id="btnLangLo" onclick="setLanguage('lo')">ພາສາລາວ</button>
+                    </div>
+                </div>
+
+                <!-- แผง YouTube API Data (ซ่อนไว้เริ่มต้น กดแล้วค่อยเลื่อนเปิด) -->
+                <div class="sub-panel" id="apiCollapsePanel">
+                    <div class="inline-row">
+                        <input type="text" id="apiKeyInput" class="filter-input" placeholder="วาง YouTube Data API v3 Key ที่นี่...">
+                        <button type="button" class="pill-btn accent" onclick="saveApiKey()">บันทึก Key</button>
+                    </div>
+                </div>
+
+                <div class="auto-list-header">
+                    <span class="auto-list-badge">รายการที่บันทึกอัตโนมัติ</span>
+                    <span id="savedSongCount">0 เพลง</span>
+                </div>
+
+                <!-- รายการเพลงที่บันทึกอัตโนมัติทั้งหมดเรียงเป็นแถวต่อเนื่องลงมา -->
+                <div id="savedSongsContainer" class="saved-song-list"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toastMsg"></div>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+
+<script>
+    const DEFAULT_API_KEY = "AIzaSyASSFLh8WxscpD1r_8MRU6gstKgkstY0d4";
+    const MAX_RESULTS = 50;
+    const SAVED_SONGS_KEY = "youtubeSavedLibrarySongs";
+
+    let player;
+    let isPlayerReady = false;
+    let queue = [];
+    let currentIndex = -1;
+    let timeSaveInterval = null;
+    let suggestDebounce = null;
+    let pendingResumeTime = 0;
+    let hasAppliedResumeTime = false;
+    let autoAdvanceOnError = false;
+    let showSongDeleteButtons = false;
+    let isGrayscale = false;
+    let nextPageToken = null;
+    let isLoadingMore = false;
+
+    document.getElementById("page0").addEventListener("scroll", function() {
+        const threshold = 150;
+        if ((this.scrollTop + this.clientHeight + threshold) >= this.scrollHeight) {
+            loadMoreVideos();
+        }
+    });
+
+    function showLoadingMore(show) {
+        let loader = document.getElementById("loadingMoreMsg");
+        if (show) {
+            if (!loader) {
+                loader = document.createElement("div");
+                loader.id = "loadingMoreMsg";
+                loader.className = "status-msg";
+                loader.textContent = "กำลังโหลดเพิ่ม...";
+                document.getElementById("results").appendChild(loader);
+            }
+        } else {
+            if (loader && loader.parentNode) {
+                loader.parentNode.removeChild(loader);
+            }
+        }
+    }
+
+
+    const swipeContainer = document.getElementById("swipeContainer");
+    const tab0 = document.getElementById("tab0");
+    const tab1 = document.getElementById("tab1");
+    const tab2 = document.getElementById("tab2");
+    const searchInput = document.getElementById("searchQuery");
+    const suggestionsBox = document.getElementById("suggestionsBox");
+
+    function searchQueueSongs() {
+        const inputEl = document.getElementById("queueFilter");
+        if (inputEl) {
+            inputEl.focus();
+        }
+        renderQueue();
+    }
+
+    function searchSavedSongs() {
+        const inputEl = document.getElementById("savedPlaylistSearchInput");
+        if (inputEl) {
+            inputEl.focus();
+        }
+        renderSavedSongs();
+    }
+
+    function updatePlayButtonUI(isPlaying) {
+        const btn = document.getElementById("btnPlayPause");
+        if (!btn) return;
+        if (isPlaying) {
+            btn.textContent = t("pauseText");
+            btn.classList.add("paused");
+        } else {
+            btn.textContent = t("playText");
+            btn.classList.remove("paused");
+        }
+    }
+
+    function toggleDeleteButtons(btnEl) {
+        showSongDeleteButtons = !showSongDeleteButtons;
+        btnEl.classList.toggle("selected", showSongDeleteButtons);
+        btnEl.textContent = showSongDeleteButtons ? t("delBtnShown") : t("delBtnHidden");
+        renderSavedSongs();
+    }
+
+    let isLightTheme = false;
+    function toggleTheme(btnEl) {
+        isLightTheme = !isLightTheme;
+        document.body.classList.toggle("light-mode", isLightTheme);
+        btnEl.classList.toggle("selected", isLightTheme);
+        btnEl.textContent = isLightTheme ? t("themeToDark") : t("themeToLight");
+    }
+
+    const LANG_KEY = "youtubeAppLanguage";
+    const TRANSLATIONS = {
+        th: {
+            searchPlaceholder: "พิมพ์ชื่อเพลงหรือคำค้นหา...",
+            searchBtn: "ค้นหา",
+            tab0: "ผลการค้นหา",
+            tab1Prefix: "รายการเพลง (",
+            tab2: "ไฟล์ & รายการ",
+            initialSearchMsg: 'พิมพ์ชื่อเพลงด้านบนแล้วกด "ค้นหา"',
+            queueHeader: "คิวเพลงที่กำลังเล่น",
+            clearBtn: "ล้างลิสต์",
+            queueFilterPlaceholder: "ค้นหาเพลงในคิว...",
+            playText: "▶ Play",
+            pauseText: "⏸ Pause",
+            nextText: "⏭ Next",
+            savedFilterPlaceholder: "ค้นหารายการที่บันทึกไว้...",
+            exportBtn: "บันทึกไฟล์",
+            importBtn: "เปิดไฟล์",
+            delBtnHidden: "ปุ่มลบ: ซ่อน",
+            delBtnShown: "ปุ่มลบ: แสดง",
+            themeToLight: "ธีมสว่าง",
+            themeToDark: "ธีมมืด",
+            langDrawerPrefix: "ภาษา",
+            langLabelTh: "ไทย",
+            langLabelEn: "English",
+            langLabelLo: "ພາສາລາວ",
+            apiDrawerOpen: "YouTube API Data ▾",
+            apiDrawerClosed: "YouTube API Data ▸",
+            apiKeyPlaceholder: "วาง YouTube Data API v3 Key ที่นี่...",
+            saveKeyBtn: "บันทึก Key",
+            autoListBadge: "รายการที่บันทึกอัตโนมัติ",
+            songsUnit: "เพลง",
+            addToQueueBtn: "+",
+            addCardBtn: "+ เพิ่มเข้าลิสต์",
+            deleteSongBtn: "ลบ",
+            noVideoTitle: "ไม่มีชื่อวิดีโอ",
+            emptyQueueMsg: "ยังไม่มีเพลงในลิสต์",
+            noMatchMsg: "ไม่พบเพลงที่ตรงกับคำค้นหา",
+            emptySavedMsg: "ยังไม่มีรายการเพลงที่บันทึกอัตโนมัติ",
+            toastLangChanged: "เปลี่ยนภาษาเรียบร้อยแล้ว"
+        },
+        en: {
+            searchPlaceholder: "Type a song or search term...",
+            searchBtn: "Search",
+            tab0: "Search",
+            tab1Prefix: "Queue (",
+            tab2: "Files & Saved",
+            initialSearchMsg: 'Type a song above and press "Search"',
+            queueHeader: "Playing Queue",
+            clearBtn: "Clear",
+            queueFilterPlaceholder: "Search in queue...",
+            playText: "▶ Play",
+            pauseText: "⏸ Pause",
+            nextText: "⏭ Next",
+            savedFilterPlaceholder: "Search saved songs...",
+            exportBtn: "Save File",
+            importBtn: "Open File",
+            delBtnHidden: "Delete: Hide",
+            delBtnShown: "Delete: Show",
+            themeToLight: "Light Theme",
+            themeToDark: "Dark Theme",
+            langDrawerPrefix: "Language",
+            langLabelTh: "ไทย",
+            langLabelEn: "English",
+            langLabelLo: "ພາສາລາວ",
+            apiDrawerOpen: "YouTube API Data ▾",
+            apiDrawerClosed: "YouTube API Data ▸",
+            apiKeyPlaceholder: "Paste YouTube Data API v3 Key here...",
+            saveKeyBtn: "Save Key",
+            autoListBadge: "Auto-Saved Library",
+            songsUnit: "songs",
+            addToQueueBtn: "+",
+            addCardBtn: "+ Add to Queue",
+            deleteSongBtn: "Delete",
+            noVideoTitle: "Untitled Video",
+            emptyQueueMsg: "Queue is empty",
+            noMatchMsg: "No matching songs found",
+            emptySavedMsg: "No auto-saved songs yet",
+            toastLangChanged: "Language updated"
+        },
+        lo: {
+            searchPlaceholder: "ພິມຊື່ເພງ ຫຼື ຄຳຄົ້ນຫາ...",
+            searchBtn: "ຄົ້ນຫາ",
+            tab0: "ຜົນການຄົ້ນຫາ",
+            tab1Prefix: "ລາຍການເພງ (",
+            tab2: "ໄຟລ໌ ແລະ ລາຍການ",
+            initialSearchMsg: 'ພິມຊື່ເພງດ້ານເທິງ ແລ້ວກົດ "ຄົ້ນຫາ"',
+            queueHeader: "ຄິວເພງທີ່ກຳລັງຫຼິ້ນ",
+            clearBtn: "ລ້າງລາຍການ",
+            queueFilterPlaceholder: "ຄົ້ນຫາເພງໃນຄິວ...",
+            playText: "▶ ຫຼິ້ນ",
+            pauseText: "⏸ ຢຸດຊົ່ວຄາວ",
+            nextText: "⏭ ຕໍ່ໄປ",
+            savedFilterPlaceholder: "ຄົ້ນຫາລາຍການທີ່ບັນທຶກໄວ້...",
+            exportBtn: "ບັນທຶກໄຟລ໌",
+            importBtn: "ເປີດໄຟລ໌",
+            delBtnHidden: "ປຸ່ມລຶບ: ເຊື່ອງ",
+            delBtnShown: "ປຸ່ມລຶບ: ສະແດງ",
+            themeToLight: "ຮູບແບບສະຫວ່າງ",
+            themeToDark: "ຮູບແບບມືດ",
+            langDrawerPrefix: "ພາສາ",
+            langLabelTh: "ไทย",
+            langLabelEn: "English",
+            langLabelLo: "ພາສາລາວ",
+            apiDrawerOpen: "YouTube API Data ▾",
+            apiDrawerClosed: "YouTube API Data ▸",
+            apiKeyPlaceholder: "ວາງ YouTube Data API v3 Key ທີ່ນີ້...",
+            saveKeyBtn: "ບັນທຶກ Key",
+            autoListBadge: "ລາຍການທີ່ບັນທຶກອັດຕະໂນມັດ",
+            songsUnit: "ເພງ",
+            addToQueueBtn: "+",
+            addCardBtn: "+ ເພີ່ມເຂົ້າລາຍການ",
+            deleteSongBtn: "ລຶບ",
+            noVideoTitle: "ບໍ່ມີຊື່ວິດີໂອ",
+            emptyQueueMsg: "ຍັງບໍ່ມີເພງໃນລາຍການ",
+            noMatchMsg: "ບໍ່ພົບເພງທີ່ກົງກັບຄຳຄົ້ນຫາ",
+            emptySavedMsg: "ຍັງບໍ່ມີລາຍການເພງທີ່ບັນທຶກອັດຕະໂນມັດ",
+            toastLangChanged: "ປ່ຽນພາສາສຳເລັດແລ້ວ"
+        }
+    };
+
+    let currentLang = safeStorageGet(LANG_KEY) || "th";
+    if (!TRANSLATIONS[currentLang]) currentLang = "th";
+
+    function t(key) {
+        const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.th;
+        return dict[key] !== undefined ? dict[key] : TRANSLATIONS.th[key];
+    }
+
+    function toggleLangDrawer(btnEl) {
+        const langPanel = document.getElementById("langCollapsePanel");
+        const isOpen = langPanel.classList.toggle("open");
+        btnEl.classList.toggle("selected", isOpen);
+        updateLangDrawerLabel();
+    }
+
+    function updateLangDrawerLabel() {
+        const btnEl = document.getElementById("btnLangMode");
+        const langPanel = document.getElementById("langCollapsePanel");
+        if (!btnEl) return;
+        const isOpen = langPanel && langPanel.classList.contains("open");
+        const activeName = currentLang === "en" ? t("langLabelEn") : (currentLang === "lo" ? t("langLabelLo") : t("langLabelTh"));
+        btnEl.textContent = `${t("langDrawerPrefix")} (${activeName}) ${isOpen ? "▾" : "▸"}`;
+    }
+
+    function applyLanguageUI() {
+        document.documentElement.lang = currentLang;
+        searchInput.placeholder = t("searchPlaceholder");
+        const mainSearchBtn = document.querySelector("#searchWrapper .search-box button");
+        if (mainSearchBtn) mainSearchBtn.textContent = t("searchBtn");
+
+        tab0.textContent = t("tab0");
+        const qCountSpan = document.getElementById("queueCount");
+        const currentCountText = qCountSpan ? qCountSpan.textContent : String(queue.length);
+        tab1.innerHTML = `${t("tab1Prefix")}<span id="queueCount">${currentCountText}</span>)`;
+        tab2.textContent = t("tab2");
+
+        const resultsEl = document.getElementById("results");
+        if (resultsEl && resultsEl.children.length === 1 && resultsEl.querySelector(".status-msg") && !safeStorageGet("youtubeLastResults")) {
+            resultsEl.innerHTML = `<div class="status-msg">${t("initialSearchMsg")}</div>`;
+        }
+
+        const queueHeaderSpan = document.querySelector("#page1 .queue-header span");
+        if (queueHeaderSpan) queueHeaderSpan.textContent = t("queueHeader");
+        const clearBtn = document.querySelector("#page1 .clear-btn");
+        if (clearBtn) clearBtn.textContent = t("clearBtn");
+        const queueFilterInput = document.getElementById("queueFilter");
+        if (queueFilterInput) queueFilterInput.placeholder = t("queueFilterPlaceholder");
+        const localSearchBtns = document.querySelectorAll(".local-search-btn");
+        localSearchBtns.forEach(b => { b.textContent = t("searchBtn"); });
+
+        const nextBtn = document.getElementById("btnNextSong");
+        if (nextBtn) nextBtn.textContent = t("nextText");
+        const isPlayingNow = isPlayerReady && typeof player.getPlayerState === "function" && player.getPlayerState() === YT.PlayerState.PLAYING;
+        updatePlayButtonUI(isPlayingNow);
+
+        const savedSearchInput = document.getElementById("savedPlaylistSearchInput");
+        if (savedSearchInput) savedSearchInput.placeholder = t("savedFilterPlaceholder");
+
+        const exportBtn = document.querySelector('#page2 .action-toolbar button[onclick^="exportAllPlaylists"]');
+        if (exportBtn) exportBtn.textContent = t("exportBtn");
+        const importBtn = document.querySelector('#page2 .action-toolbar button[onclick*="importFileInput"]');
+        if (importBtn) importBtn.textContent = t("importBtn");
+
+        const delToggleBtn = document.getElementById("btnToggleDeleteBtn");
+        if (delToggleBtn) delToggleBtn.textContent = showSongDeleteButtons ? t("delBtnShown") : t("delBtnHidden");
+
+        const themeToggleBtn = document.getElementById("btnToggleTheme");
+        if (themeToggleBtn) themeToggleBtn.textContent = isLightTheme ? t("themeToDark") : t("themeToLight");
+
+        updateLangDrawerLabel();
+        const bTh = document.getElementById("btnLangTh");
+        const bEn = document.getElementById("btnLangEn");
+        const bLo = document.getElementById("btnLangLo");
+        if (bTh) { bTh.textContent = t("langLabelTh"); bTh.classList.toggle("selected", currentLang === "th"); }
+        if (bEn) { bEn.textContent = t("langLabelEn"); bEn.classList.toggle("selected", currentLang === "en"); }
+        if (bLo) { bLo.textContent = t("langLabelLo"); bLo.classList.toggle("selected", currentLang === "lo"); }
+
+        const apiPanel = document.getElementById("apiCollapsePanel");
+        const apiBtn = document.getElementById("btnApiMode");
+        if (apiBtn) {
+            const isApiOpen = apiPanel && apiPanel.classList.contains("open");
+            apiBtn.textContent = isApiOpen ? t("apiDrawerOpen") : t("apiDrawerClosed");
+        }
+        const apiKeyInput = document.getElementById("apiKeyInput");
+        if (apiKeyInput) apiKeyInput.placeholder = t("apiKeyPlaceholder");
+        const saveKeyBtn = document.querySelector('#apiCollapsePanel button[onclick^="saveApiKey"]');
+        if (saveKeyBtn) saveKeyBtn.textContent = t("saveKeyBtn");
+
+        const autoBadge = document.querySelector(".auto-list-badge");
+        if (autoBadge) autoBadge.textContent = t("autoListBadge");
+
+        renderQueue();
+        renderSavedSongs();
+        const lastResultsRaw = safeStorageGet("youtubeLastResults");
+        if (lastResultsRaw) {
+            try {
+                const parsedLast = JSON.parse(lastResultsRaw);
+                if (Array.isArray(parsedLast) && parsedLast.length > 0) {
+                    renderSearchResults(parsedLast);
+                }
+            } catch (e) {}
+        }
+    }
+
+    function setLanguage(langCode) {
+        if (!TRANSLATIONS[langCode]) return;
+        currentLang = langCode;
+        safeStorageSet(LANG_KEY, currentLang);
+        applyLanguageUI();
+        showToast(t("toastLangChanged"));
+    }
+
+    function toggleApiDrawer(btnEl) {
+        const apiPanel = document.getElementById("apiCollapsePanel");
+        const isOpen = apiPanel.classList.toggle("open");
+        btnEl.classList.toggle("selected", isOpen);
+        btnEl.textContent = isOpen ? t("apiDrawerOpen") : t("apiDrawerClosed");
+    }
+
+    function getApiKey() {
+        return safeStorageGet("youtubeApiKey") || DEFAULT_API_KEY;
+    }
+
+    function saveApiKey() {
+        const keyVal = document.getElementById("apiKeyInput").value.trim();
+        safeStorageSet("youtubeApiKey", keyVal || DEFAULT_API_KEY);
+        showToast("บันทึก API Key เรียบร้อยแล้ว");
+    }
+
+    function loadApiKeyToInput() {
+        const currentKey = safeStorageGet("youtubeApiKey");
+        if (currentKey) {
+            document.getElementById("apiKeyInput").value = currentKey;
+        }
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById("toastMsg");
+        toast.textContent = msg;
+        toast.style.display = "block";
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => {
+            toast.style.display = "none";
+        }, 2500);
+    }
+
+    function safeStorageGet(key) {
+        try {
+            return localStorage.getItem(key);
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function safeStorageSet(key, value) {
+        try {
+            localStorage.setItem(key, value);
+        } catch (e) {
+            // Ignore storage quota or privacy mode errors
+        }
+    }
+
+    function extractYouTubeId(rawValue) {
+        if (!rawValue || typeof rawValue !== "string") return "";
+        const trimmed = rawValue.trim();
+        if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) {
+            return trimmed;
+        }
+        const patterns = [
+            /(?:youtube\.com\/watch\?v=|youtube\.com\/embed\/|youtube\.com\/v\/|youtube\.com\/shorts\/|youtu\.be\/)([a-zA-Z0-9_-]{11})/,
+            /[?&]v=([a-zA-Z0-9_-]{11})/
+        ];
+        for (const pattern of patterns) {
+            const match = trimmed.match(pattern);
+            if (match && match[1]) {
+                return match[1];
+            }
+        }
+        return "";
+    }
+
+    function getThumbUrl(videoId, thumb) {
+        if (thumb && typeof thumb === "string" && thumb.trim() !== "") {
+            return thumb.trim();
+        }
+        return `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/mqdefault.jpg`;
+    }
+
+    function normalizeSongEntry(rawItem) {
+        if (!rawItem) return null;
+        if (typeof rawItem === "string") {
+            const vid = extractYouTubeId(rawItem);
+            if (!vid) return null;
+            return {
+                videoId: vid,
+                title: "ไม่มีชื่อวิดีโอ",
+                thumb: getThumbUrl(vid, "")
+            };
+        }
+        if (typeof rawItem !== "object") return null;
+
+        const candidateId = rawItem.videoId
+            || rawItem.youtubeId
+            || rawItem.ytId
+            || rawItem.url
+            || rawItem.watchUrl
+            || rawItem.link
+            || (rawItem.id && typeof rawItem.id === "string" ? rawItem.id : "")
+            || (rawItem.id && typeof rawItem.id === "object" && rawItem.id.videoId ? rawItem.id.videoId : "")
+            || (rawItem.snippet && rawItem.snippet.resourceId && rawItem.snippet.resourceId.videoId ? rawItem.snippet.resourceId.videoId : "");
+
+        const videoId = extractYouTubeId(String(candidateId || ""));
+        if (!videoId) return null;
+
+        const title = rawItem.title
+            || rawItem.name
+            || rawItem.songTitle
+            || rawItem.trackName
+            || (rawItem.snippet && rawItem.snippet.title)
+            || "ไม่มีชื่อวิดีโอ";
+
+        const rawThumb = rawItem.thumb
+            || rawItem.thumbnail
+            || rawItem.cover
+            || rawItem.image
+            || (rawItem.snippet && rawItem.snippet.thumbnails && (
+                (rawItem.snippet.thumbnails.medium && rawItem.snippet.thumbnails.medium.url)
+                || (rawItem.snippet.thumbnails.default && rawItem.snippet.thumbnails.default.url)
+            ))
+            || "";
+
+        return {
+            videoId,
+            title: String(title).trim() || "ไม่มีชื่อวิดีโอ",
+            thumb: getThumbUrl(videoId, String(rawThumb))
+        };
+    }
+
+    function getSavedSongs() {
+        const raw = safeStorageGet(SAVED_SONGS_KEY);
+        if (!raw) return [];
+        try {
+            const parsed = JSON.parse(raw);
+            if (!Array.isArray(parsed)) return [];
+            const unique = [];
+            parsed.forEach(item => {
+                const normalized = normalizeSongEntry(item);
+                if (normalized && !unique.some(u => u.videoId === normalized.videoId)) {
+                    unique.push(normalized);
+                }
+            });
+            return unique;
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function setSavedSongs(songs) {
+        safeStorageSet(SAVED_SONGS_KEY, JSON.stringify(songs));
+    }
+
+    function recordSongToPage3(videoId, title, thumb) {
+        if (!videoId) return false;
+        const songs = getSavedSongs();
+        if (songs.some(item => item.videoId === videoId)) {
+            renderSavedSongs();
+            return false;
+        }
+        songs.push({
+            videoId,
+            title: title || "ไม่มีชื่อวิดีโอ",
+            thumb: getThumbUrl(videoId, thumb)
+        });
+        setSavedSongs(songs);
+        renderSavedSongs();
+        return true;
+    }
+
+    function addSongFromSavedList(event, song, btnEl) {
+        if (event && typeof event.stopPropagation === "function") {
+            event.stopPropagation();
+        }
+        if (!song || !song.videoId) return;
+        addToQueue(song.videoId, song.title || "ไม่มีชื่อวิดีโอ", getThumbUrl(song.videoId, song.thumb), btnEl, false, false, false);
+    }
+
+    function deleteSongFromSavedList(event, songIndex) {
+        event.stopPropagation();
+        const songs = getSavedSongs();
+        if (songIndex < 0 || songIndex >= songs.length) return;
+        songs.splice(songIndex, 1);
+        setSavedSongs(songs);
+        renderSavedSongs();
+        showToast("ลบเพลงออกจากรายการแล้ว");
+    }
+
+    function renderSavedSongs() {
+        const container = document.getElementById("savedSongsContainer");
+        const countEl = document.getElementById("savedSongCount");
+        const filterKeyword = document.getElementById("savedPlaylistSearchInput")?.value.trim().toLowerCase() || "";
+        if (!container) return;
+
+        const songs = getSavedSongs();
+        if (countEl) {
+            countEl.textContent = `${songs.length} เพลง`;
+        }
+
+        if (countEl) {
+            countEl.textContent = `${songs.length} ${t("songsUnit")}`;
+        }
+
+        if (songs.length === 0) {
+            container.innerHTML = `<div style="color: #777; font-size: 13px; text-align: center; padding: 16px;">${t("emptySavedMsg")}</div>`;
+            return;
+        }
+
+        const entries = songs
+            .map((song, idx) => ({
+                song,
+                idx,
+                matched: filterKeyword ? (song.title || "").toLowerCase().includes(filterKeyword) : false
+            }))
+            .filter(entry => !filterKeyword || entry.matched);
+
+        if (entries.length === 0) {
+            container.innerHTML = `<div style="color: #777; font-size: 13px; text-align: center; padding: 16px;">${t("noMatchMsg")}</div>`;
+            return;
+        }
+
+        container.innerHTML = "";
+        entries.forEach(({ song, idx, matched }) => {
+            const row = document.createElement("div");
+            row.className = "media-song-row" + (matched ? " matched" : "");
+
+            const img = document.createElement("img");
+            img.className = "media-song-thumb";
+            img.src = getThumbUrl(song.videoId, song.thumb);
+            img.alt = song.title || "วิดีโอ";
+
+            const titleDiv = document.createElement("div");
+            titleDiv.className = "media-song-title";
+            titleDiv.textContent = `${idx + 1}. ${song.title || "ไม่มีชื่อวิดีโอ"}`;
+
+            const addBtn = document.createElement("button");
+            addBtn.type = "button";
+            addBtn.className = "media-song-add-btn";
+            addBtn.textContent = "+";
+            addBtn.onclick = (e) => addSongFromSavedList(e, song, addBtn);
+
+            row.onclick = (e) => addSongFromSavedList(e, song, addBtn);
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "song-delete-btn" + (showSongDeleteButtons ? " visible" : "");
+            delBtn.textContent = t("deleteSongBtn");
+            delBtn.onclick = (e) => deleteSongFromSavedList(e, idx);
+
+            row.appendChild(img);
+            row.appendChild(titleDiv);
+            row.appendChild(addBtn);
+            row.appendChild(delBtn);
+            container.appendChild(row);
+        });
+    }
+
+    function exportAllPlaylists() {
+        const songs = getSavedSongs();
+        const dataToExport = songs.length > 0 ? songs : queue;
+
+        if (!Array.isArray(dataToExport) || dataToExport.length === 0) {
+            showToast("ไม่มีข้อมูลเพลงสำหรับบันทึกไฟล์");
+            return;
+        }
+
+        const blob = new Blob([JSON.stringify(dataToExport, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `youtube-songs-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("บันทึกไฟล์เรียบร้อยแล้ว");
+    }
+
+    function collectSongsRecursively(node, collected, visited) {
+        if (!node || typeof node !== "object" || visited.has(node)) return;
+        visited.add(node);
+
+        const directSong = normalizeSongEntry(node);
+        if (directSong) {
+            collected.push(directSong);
+            return;
+        }
+
+        if (Array.isArray(node)) {
+            node.forEach(child => collectSongsRecursively(child, collected, visited));
+            return;
+        }
+
+        const priorityKeys = ["items", "songs", "tracks", "playlist", "playlists", "queue", "videos", "data", "list"];
+        priorityKeys.forEach(key => {
+            if (node[key] !== undefined) {
+                collectSongsRecursively(node[key], collected, visited);
+            }
+        });
+
+        Object.keys(node).forEach(key => {
+            if (!priorityKeys.includes(key) && typeof node[key] === "object" && node[key] !== null) {
+                collectSongsRecursively(node[key], collected, visited);
+            }
+        });
+    }
+
+    function extractSongsFromImportedJson(imported) {
+        const collected = [];
+        const visited = new WeakSet();
+        collectSongsRecursively(imported, collected, visited);
+        return collected;
+    }
+
+    function importPlaylistsFromFile(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const rawText = String(e.target.result || "").replace(/^﻿/, "").trim();
+                if (!rawText) {
+                    showToast("ไฟล์ JSON ว่างเปล่า");
+                    return;
+                }
+
+                const imported = JSON.parse(rawText);
+                const rawSongs = extractSongsFromImportedJson(imported);
+
+                if (rawSongs.length === 0) {
+                    showToast("ไม่พบรายชื่อเพลงในไฟล์ JSON นี้");
+                    return;
+                }
+
+                const existing = getSavedSongs();
+                let addedCount = 0;
+
+                rawSongs.forEach(v => {
+                    const normalized = normalizeSongEntry(v);
+                    if (normalized && !existing.some(item => item.videoId === normalized.videoId)) {
+                        existing.push(normalized);
+                        addedCount++;
+                    }
+                });
+
+                setSavedSongs(existing);
+                renderSavedSongs();
+                if (addedCount > 0) {
+                    showToast(`เปิดไฟล์นำเข้า ${addedCount} เพลงเรียบร้อยแล้ว`);
+                } else {
+                    showToast(`พบ ${rawSongs.length} เพลง แต่มีในรายการครบแล้ว`);
+                }
+            } catch (err) {
+                showToast("อ่านไฟล์ไม่สำเร็จ กรุณาตรวจสอบไฟล์ JSON");
+            } finally {
+                event.target.value = "";
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    swipeContainer.addEventListener("scroll", () => {
+        if (!swipeContainer.clientWidth) return;
+        const pageIndex = Math.round(swipeContainer.scrollLeft / swipeContainer.clientWidth);
+        tab0.classList.toggle("active", pageIndex === 0);
+        tab1.classList.toggle("active", pageIndex === 1);
+        tab2.classList.toggle("active", pageIndex === 2);
+    });
+
+    function goToPage(index) {
+        swipeContainer.scrollTo({
+            left: index * swipeContainer.clientWidth,
+            behavior: "smooth"
+        });
+    }
+
+    searchInput.addEventListener("input", () => {
+        clearTimeout(suggestDebounce);
+        const query = searchInput.value.trim();
+
+        if (!query) {
+            hideSuggestions();
+            return;
+        }
+
+        suggestDebounce = setTimeout(() => {
+            fetchSuggestions(query);
+        }, 250);
+    });
+
+    function fetchSuggestions(query) {
+        const oldScript = document.getElementById("ytSuggestScript");
+        if (oldScript) oldScript.remove();
+
+        const script = document.createElement("script");
+        script.id = "ytSuggestScript";
+        script.src = `https://suggestqueries.google.com/complete/search?client=youtube&ds=yt&q=${encodeURIComponent(query)}&callback=handleSuggestions`;
+        script.onerror = () => hideSuggestions();
+        document.body.appendChild(script);
+    }
+
+    window.handleSuggestions = function(data) {
+        const suggestions = Array.isArray(data) && Array.isArray(data[1]) ? data[1] : [];
+        if (suggestions.length === 0) {
+            hideSuggestions();
+            return;
+        }
+
+        suggestionsBox.innerHTML = "";
+        suggestions.slice(0, 8).forEach(item => {
+            const text = Array.isArray(item) ? item[0] : item;
+            if (!text) return;
+
+            const div = document.createElement("div");
+            div.className = "suggestion-item";
+            const icon = document.createElement("span");
+            icon.className = "suggestion-icon";
+            icon.textContent = "🔍";
+            const label = document.createElement("span");
+            label.textContent = text;
+
+            div.appendChild(icon);
+            div.appendChild(label);
+            div.onclick = () => {
+                searchInput.value = text;
+                hideSuggestions();
+                searchVideos();
+            };
+            suggestionsBox.appendChild(div);
+        });
+        suggestionsBox.style.display = "block";
+    };
+
+    function hideSuggestions() {
+        suggestionsBox.style.display = "none";
+    }
+
+    document.addEventListener("click", (e) => {
+        if (!document.getElementById("searchWrapper").contains(e.target)) {
+            hideSuggestions();
+        }
+    });
+
+    function onYouTubeIframeAPIReady() {
+        const playerVars = {
+            playsinline: 1,
+            autoplay: 1
+        };
+        if (window.location.origin && window.location.origin.startsWith("http")) {
+            playerVars.origin = window.location.origin;
+        }
+
+        player = new YT.Player("player", {
+            height: "100%",
+            width: "100%",
+            playerVars,
+            events: {
+                onReady: () => {
+                    isPlayerReady = true;
+                    loadStateFromStorage();
+                },
+                onStateChange: onPlayerStateChange,
+                onError: onPlayerError
+            }
+        });
+    }
+
+    function persistCurrentTime() {
+        if (isPlayerReady && typeof player.getCurrentTime === "function") {
+            const t = player.getCurrentTime();
+            if (typeof t === "number" && !Number.isNaN(t) && t >= 0) {
+                safeStorageSet("youtubeCurrentTime", String(t));
+            }
+        }
+    }
+
+    function removeActiveOrFinishedSongAndAdvance(wasError = false) {
+        safeStorageSet("youtubeCurrentTime", "0");
+        if (queue.length === 0) {
+            currentIndex = -1;
+            updatePlayButtonUI(false);
+            saveStateToStorage();
+            renderQueue();
+            return;
+        }
+
+        const targetIdx = (currentIndex >= 0 && currentIndex < queue.length) ? currentIndex : 0;
+        queue.splice(targetIdx, 1);
+
+        if (queue.length === 0) {
+            currentIndex = -1;
+            autoAdvanceOnError = false;
+            updatePlayButtonUI(false);
+            saveStateToStorage();
+            if (isPlayerReady && typeof player.stopVideo === "function") {
+                player.stopVideo();
+            }
+            renderQueue();
+            return;
+        }
+
+        const nextIdx = (targetIdx < queue.length) ? targetIdx : 0;
+        currentIndex = nextIdx;
+        pendingResumeTime = 0;
+        hasAppliedResumeTime = true;
+        autoAdvanceOnError = wasError;
+        saveStateToStorage();
+
+        if (isPlayerReady && typeof player.loadVideoById === "function") {
+            player.loadVideoById({
+                videoId: queue[currentIndex].videoId,
+                startSeconds: 0
+            });
+            updatePlayButtonUI(true);
+        }
+        renderQueue();
+    }
+
+    function onPlayerStateChange(event) {
+        if (!hasAppliedResumeTime && pendingResumeTime > 0 &&
+            (event.data === YT.PlayerState.CUED || event.data === YT.PlayerState.PLAYING)) {
+            hasAppliedResumeTime = true;
+            if (typeof player.seekTo === "function") {
+                player.seekTo(pendingResumeTime, true);
+            }
+            if (event.data === YT.PlayerState.CUED && typeof player.playVideo === "function") {
+                player.playVideo();
+            }
+        }
+
+        if (event.data === YT.PlayerState.PLAYING) {
+            autoAdvanceOnError = false;
+            updatePlayButtonUI(true);
+            clearInterval(timeSaveInterval);
+            timeSaveInterval = setInterval(persistCurrentTime, 2000);
+        } else {
+            if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.CUED) {
+                updatePlayButtonUI(false);
+            }
+            clearInterval(timeSaveInterval);
+            persistCurrentTime();
+        }
+
+        if (event.data === YT.PlayerState.ENDED) {
+            removeActiveOrFinishedSongAndAdvance(true);
+        }
+    }
+
+    function onPlayerError() {
+        clearInterval(timeSaveInterval);
+        if (autoAdvanceOnError && queue.length > 0) {
+            removeActiveOrFinishedSongAndAdvance(true);
+        } else {
+            autoAdvanceOnError = false;
+        }
+    }
+
+    function togglePlayPauseQueue() {
+        if (queue.length === 0) {
+            showToast("ไม่มีเพลงในคิว");
+            return;
+        }
+        if (!isPlayerReady || typeof player.getPlayerState !== "function") {
+            const targetIndex = (currentIndex >= 0 && currentIndex < queue.length) ? currentIndex : 0;
+            playFromQueue(targetIndex);
+            return;
+        }
+
+        const state = player.getPlayerState();
+        if (state === YT.PlayerState.PLAYING) {
+            player.pauseVideo();
+            persistCurrentTime();
+            updatePlayButtonUI(false);
+        } else {
+            const targetIndex = (currentIndex >= 0 && currentIndex < queue.length) ? currentIndex : 0;
+            if (currentIndex !== targetIndex) {
+                playFromQueue(targetIndex);
+            } else {
+                player.playVideo();
+                updatePlayButtonUI(true);
+            }
+        }
+    }
+
+    function nextAndRemoveCurrent() {
+        if (queue.length === 0) {
+            showToast("ไม่มีเพลงในคิว");
+            return;
+        }
+        const startIdx = (currentIndex >= 0 && currentIndex < queue.length) ? currentIndex : 0;
+        const nextIdx = (startIdx + 1) % queue.length;
+        pendingResumeTime = 0;
+        hasAppliedResumeTime = true;
+        autoAdvanceOnError = false;
+        safeStorageSet("youtubeCurrentTime", "0");
+        playFromQueue(nextIdx);
+    }
+
+    function saveStateToStorage() {
+        safeStorageSet("youtubeQueue", JSON.stringify(queue));
+        safeStorageSet("youtubeCurrentIndex", String(currentIndex));
+    }
+
+    function loadStateFromStorage() {
+        loadApiKeyToInput();
+        const savedQueue = safeStorageGet("youtubeQueue");
+        const savedIndex = safeStorageGet("youtubeCurrentIndex");
+        const savedTime = parseFloat(safeStorageGet("youtubeCurrentTime")) || 0;
+
+        if (savedQueue) {
+            try {
+                const parsed = JSON.parse(savedQueue);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    queue = parsed.map(normalizeSongEntry).filter(Boolean);
+                    if (queue.length > 0) {
+                        const parsedIndex = parseInt(savedIndex, 10);
+                        currentIndex = (!Number.isNaN(parsedIndex) && parsedIndex >= 0 && parsedIndex < queue.length)
+                            ? parsedIndex
+                            : 0;
+                        pendingResumeTime = savedTime;
+                        hasAppliedResumeTime = false;
+
+                        if (isPlayerReady && typeof player.loadVideoById === "function") {
+                            player.loadVideoById({
+                                videoId: queue[currentIndex].videoId,
+                                startSeconds: savedTime
+                            });
+                        }
+                    }
+                }
+            } catch (e) {
+                console.error("Failed to load queue state", e);
+            }
+        }
+        renderQueue();
+        renderSavedSongs();
+        loadSearchFromStorage();
+    }
+
+    function loadSearchFromStorage() {
+        const savedQuery = safeStorageGet("youtubeLastQuery");
+        const savedResults = safeStorageGet("youtubeLastResults");
+
+        if (savedQuery) {
+            searchInput.value = savedQuery;
+        }
+
+        if (savedResults) {
+            try {
+                const items = JSON.parse(savedResults);
+                if (Array.isArray(items) && items.length > 0) {
+                    renderSearchResults(items);
+                }
+            } catch (e) {
+                console.error("Failed to load search results", e);
+            }
+        }
+    }
+
+    window.addEventListener("beforeunload", () => {
+        persistCurrentTime();
+        saveStateToStorage();
+    });
+
+    function playFromQueue(index) {
+        if (index >= 0 && index < queue.length) {
+            currentIndex = index;
+            pendingResumeTime = 0;
+            hasAppliedResumeTime = true;
+            safeStorageSet("youtubeCurrentTime", "0");
+            saveStateToStorage();
+            if (isPlayerReady && typeof player.loadVideoById === "function") {
+                player.loadVideoById({
+                    videoId: queue[index].videoId,
+                    startSeconds: 0
+                });
+                updatePlayButtonUI(true);
+            }
+            renderQueue();
+        }
+    }
+
+    function addToQueue(videoId, title, thumb, btnElement, playImmediately = false, autoSaveToPage3 = false, jumpToPage3 = false) {
+        if (!videoId) return;
+        const normalizedThumb = getThumbUrl(videoId, thumb);
+        queue.push({ videoId, title, thumb: normalizedThumb });
+        const addedIndex = queue.length - 1;
+
+        if (playImmediately) {
+            autoAdvanceOnError = false;
+            playFromQueue(addedIndex);
+        } else if (queue.length === 1) {
+            currentIndex = 0;
+            pendingResumeTime = 0;
+            hasAppliedResumeTime = true;
+            safeStorageSet("youtubeCurrentTime", "0");
+            if (isPlayerReady && typeof player.loadVideoById === "function") {
+                player.loadVideoById({
+                    videoId,
+                    startSeconds: 0
+                });
+                updatePlayButtonUI(true);
+            }
+        }
+
+        saveStateToStorage();
+
+        if (autoSaveToPage3) {
+            recordSongToPage3(videoId, title, normalizedThumb);
+            if (jumpToPage3) {
+                goToPage(2);
+            }
+        }
+
+        if (btnElement && !playImmediately && !jumpToPage3) {
+            const originalText = btnElement.textContent;
+            btnElement.textContent = "✓ เพิ่มแล้ว";
+            btnElement.style.backgroundColor = "#1f4e3d";
+            btnElement.style.color = "#4ade80";
+            setTimeout(() => {
+                btnElement.textContent = originalText;
+                btnElement.style.backgroundColor = "";
+                btnElement.style.color = "";
+            }, 900);
+        }
+
+        renderQueue();
+    }
+
+    function removeFromQueue(event, index) {
+        event.stopPropagation();
+        if (index < 0 || index >= queue.length) return;
+
+        queue.splice(index, 1);
+
+        if (queue.length === 0) {
+            currentIndex = -1;
+            updatePlayButtonUI(false);
+            safeStorageSet("youtubeCurrentTime", "0");
+            if (isPlayerReady && typeof player.stopVideo === "function") {
+                player.stopVideo();
+            }
+        } else if (index < currentIndex) {
+            currentIndex--;
+        } else if (index === currentIndex) {
+            if (currentIndex >= queue.length) {
+                currentIndex = queue.length - 1;
+            }
+            pendingResumeTime = 0;
+            hasAppliedResumeTime = true;
+            safeStorageSet("youtubeCurrentTime", "0");
+            if (isPlayerReady && typeof player.loadVideoById === "function") {
+                player.loadVideoById({
+                    videoId: queue[currentIndex].videoId,
+                    startSeconds: 0
+                });
+                updatePlayButtonUI(true);
+            }
+        }
+        saveStateToStorage();
+        renderQueue();
+    }
+
+    function clearQueue() {
+        let activeSong = null;
+        if (currentIndex >= 0 && currentIndex < queue.length) {
+            activeSong = queue[currentIndex];
+        }
+
+        queue = activeSong ? [activeSong] : [];
+        currentIndex = activeSong ? 0 : -1;
+        autoAdvanceOnError = false;
+
+        if (activeSong) {
+            const isPlayingNow = isPlayerReady && typeof player.getPlayerState === "function" && player.getPlayerState() === YT.PlayerState.PLAYING;
+            updatePlayButtonUI(isPlayingNow);
+        } else {
+            updatePlayButtonUI(false);
+            safeStorageSet("youtubeCurrentTime", "0");
+            if (isPlayerReady && typeof player.stopVideo === "function") {
+                player.stopVideo();
+            }
+        }
+
+        saveStateToStorage();
+        renderQueue();
+    }
+
+    function renderQueue() {
+        const listEl = document.getElementById("queueList");
+        const countEl = document.getElementById("queueCount");
+        const filterVal = document.getElementById("queueFilter")?.value.trim().toLowerCase() || "";
+
+        countEl.textContent = queue.length;
+
+        if (queue.length === 0) {
+            listEl.innerHTML = `<div style="color: #777; font-size: 13px; text-align: center; padding: 20px;">${t("emptyQueueMsg")}</div>`;
+            return;
+        }
+
+        const filteredQueue = filterVal
+            ? queue.filter(item => item.title.toLowerCase().includes(filterVal))
+            : queue;
+
+        if (filteredQueue.length === 0) {
+            listEl.innerHTML = `<div style="color: #777; font-size: 13px; text-align: center; padding: 20px;">${t("noMatchMsg")}</div>`;
+            return;
+        }
+
+        listEl.innerHTML = "";
+        filteredQueue.forEach((item) => {
+            const index = queue.indexOf(item);
+            const div = document.createElement("div");
+            div.className = "queue-item" + (index === currentIndex ? " active" : "");
+            div.onclick = () => playFromQueue(index);
+
+            const img = document.createElement("img");
+            img.className = "queue-thumb";
+            img.src = getThumbUrl(item.videoId, item.thumb);
+            img.alt = item.title;
+
+            const titleDiv = document.createElement("div");
+            titleDiv.className = "queue-item-title";
+            titleDiv.textContent = `${index + 1}. ${item.title}`;
+
+            const removeBtn = document.createElement("button");
+            removeBtn.type = "button";
+            removeBtn.className = "remove-btn";
+            removeBtn.textContent = "✕";
+            removeBtn.onclick = (e) => removeFromQueue(e, index);
+
+            div.appendChild(img);
+            div.appendChild(titleDiv);
+            div.appendChild(removeBtn);
+            listEl.appendChild(div);
+        });
+    }
+
+    function renderSearchResults(items, replace = true) {
+        const resultsEl = document.getElementById("results");
+        if (replace) {
+            resultsEl.innerHTML = "";
+        } else {
+            showLoadingMore(false);
+        }
+
+        items.forEach(item => {
+            const thumbUrl = getThumbUrl(item.videoId, item.thumb);
+            const card = document.createElement("div");
+            card.className = "video-card";
+            card.onclick = () => addToQueue(item.videoId, item.title, thumbUrl, null, true, true, false);
+
+            const img = document.createElement("img");
+            img.src = thumbUrl;
+            img.alt = item.title;
+
+            const titleDiv = document.createElement("div");
+            titleDiv.className = "video-title";
+            titleDiv.textContent = item.title;
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "add-btn";
+            btn.textContent = t("addCardBtn");
+            btn.onclick = (e) => {
+                e.stopPropagation();
+                addToQueue(item.videoId, item.title, thumbUrl, btn, false, true, false);
+            };
+
+            card.appendChild(img);
+            card.appendChild(titleDiv);
+            card.appendChild(btn);
+            resultsEl.appendChild(card);
+        });
+    }
+
+    async function loadMoreVideos() {
+        if (!nextPageToken || isLoadingMore) return;
+        isLoadingMore = true;
+        showLoadingMore(true);
+
+        const query = searchInput.value.trim();
+        const apiKeyToUse = getApiKey();
+        const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=${MAX_RESULTS}&q=${encodeURIComponent(query)}&pageToken=${encodeURIComponent(nextPageToken)}&key=${encodeURIComponent(apiKeyToUse)}`;
+
+        try {
+            const res = await fetch(url);
+            const data = await res.json();
+
+            if (res.ok && Array.isArray(data.items)) {
+                nextPageToken = data.nextPageToken || null;
+                const simplifiedItems = data.items
+                    .filter(item => item && item.id && item.id.videoId && item.snippet)
+                    .map(item => {
+                        const tempDiv = document.createElement("div");
+                        tempDiv.innerHTML = item.snippet.title || "";
+                        const videoId = item.id.videoId;
+                        const thumbs = item.snippet.thumbnails || {};
+                        const thumb = (thumbs.medium && thumbs.medium.url)
+                            || (thumbs.default && thumbs.default.url)
+                            || getThumbUrl(videoId, "");
+                        return {
+                            videoId,
+                            title: tempDiv.textContent || "ไม่มีชื่อวิดีโอ",
+                            thumb
+                        };
+                    });
+
+                if (simplifiedItems.length > 0) {
+                    renderSearchResults(simplifiedItems, false);
+
+                    const existingRaw = safeStorageGet("youtubeLastResults");
+                    try {
+                        const existingItems = JSON.parse(existingRaw);
+                        if (Array.isArray(existingItems)) {
+                            safeStorageSet("youtubeLastResults", JSON.stringify(existingItems.concat(simplifiedItems)));
+                        }
+                    } catch (e) {}
+                }
+            }
+        } catch (err) {
+            console.error("Load more error:", err);
+        } finally {
+            isLoadingMore = false;
+            showLoadingMore(false);
+        }
+    }
+
+    async function searchVideos() {
+        const query = searchInput.value.trim();
+        const resultsEl = document.getElementById("results");
+        const apiKeyToUse = getApiKey();
+
+        if (!query) {
+            goToPage(0);
+            resultsEl.innerHTML = `<div class="status-msg">กรุณาพิมพ์ชื่อเพลงหรือคำค้นหาก่อนครับ</div>`;
+            searchInput.focus();
+            return;
+        }
+
+        hideSuggestions();
+        goToPage(0);
+        resultsEl.innerHTML = `<div class="status-msg">กำลังค้นหา...</div>`;
+
+        const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=${MAX_RESULTS}&q=${encodeURIComponent(query)}&key=${encodeURIComponent(apiKeyToUse)}`;
+
+        try {
+            const res = await fetch(url);
+            const data = await res.json();
+
+            if (!res.ok) {
+                const msg = data && data.error && data.error.message ? data.error.message : "ไม่สามารถเรียกใช้ API ได้";
+                resultsEl.innerHTML = `<div class="status-msg">เกิดข้อผิดพลาด: ${msg}</div>`;
+                return;
+            }
+
+            if (!Array.isArray(data.items) || data.items.length === 0) {
+                resultsEl.innerHTML = `<div class="status-msg">ไม่พบวิดีโอที่ค้นหา</div>`;
+                return;
+            }
+
+            const simplifiedItems = data.items
+                .filter(item => item && item.id && item.id.videoId && item.snippet)
+                .map(item => {
+                    const tempDiv = document.createElement("div");
+                    tempDiv.innerHTML = item.snippet.title || "";
+                    const videoId = item.id.videoId;
+                    const thumbs = item.snippet.thumbnails || {};
+                    const thumb = (thumbs.medium && thumbs.medium.url)
+                        || (thumbs.default && thumbs.default.url)
+                        || getThumbUrl(videoId, "");
+                    return {
+                        videoId,
+                        title: tempDiv.textContent || "ไม่มีชื่อวิดีโอ",
+                        thumb
+                    };
+                });
+
+            if (simplifiedItems.length === 0) {
+                resultsEl.innerHTML = `<div class="status-msg">ไม่พบวิดีโอที่เล่นได้ในผลการค้นหา</div>`;
+                return;
+            }
+
+            nextPageToken = data.nextPageToken || null;
+            safeStorageSet("youtubeLastQuery", query);
+            safeStorageSet("youtubeLastResults", JSON.stringify(simplifiedItems));
+
+            renderSearchResults(simplifiedItems, true);
+        } catch (err) {
+            resultsEl.innerHTML = `<div class="status-msg">เชื่อมต่อ YouTube Data API ไม่สำเร็จ</div>`;
+        }
+    }
+
+    searchInput.addEventListener("keypress", function (e) {
+        if (e.key === "Enter") {
+            hideSuggestions();
+            searchVideos();
+        }
+    });
+
+    loadApiKeyToInput();
+    applyLanguageUI();
+</script>
+
+</body>
+</html>
